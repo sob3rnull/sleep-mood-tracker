@@ -20,14 +20,22 @@ This is a PHP and MySQL project for **Business Information System Analysis and D
 1. Copy `sleep-mood-tracker-php` into your XAMPP `htdocs` folder.
 2. Open phpMyAdmin.
 3. Import `database/db.sql`.
-4. Start Apache and MySQL.
-5. Open:
+4. (Optional, for demo) Import `database/seed_demo.sql` to create a demo user with 21 days of ready-made records.
+5. Start Apache and MySQL.
+6. Open:
    `http://localhost/sleep-mood-tracker-php/`
 
 ## Default Admin
 
 - Email: `admin@sleepmood.local`
 - Password: `password`
+
+## Demo User (optional)
+
+Run `database/seed_demo.sql` after `db.sql` to get a pre-filled account so the dashboard, history, and report pages aren't empty during a demo:
+
+- Email: `demo@sleepmood.local`
+- Password: `demo123`
 
 ## Database Name
 

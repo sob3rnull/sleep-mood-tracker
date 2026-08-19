@@ -4,11 +4,20 @@ require_once '../includes/functions.php';
 require_user();
 
 $user_id = current_user_id();
-$records = get_recent_records($conn, $user_id, 60);
-foreach ($records as &$record) {
-    $record['factors'] = get_record_factors($conn, $record['record_id']);
+$message = '';
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete') {
+    $record_id = (int)($_POST['record_id'] ?? 0);
+    if (delete_sleep_mood_record($conn, $user_id, $record_id)) {
+        $message = 'Record deleted.';
+    } else {
+        $errors[] = 'Record could not be deleted.';
+    }
 }
-unset($record);
+
+$records = get_recent_records($conn, $user_id, 60);
+$records = attach_record_factors($conn, $records);
 $profile = get_user_profile($conn, $user_id);
 $target = (float)$profile['target_sleep_hours'];
 
@@ -19,6 +28,8 @@ require_once '../includes/header.php';
     <h1>Calendar & History View</h1>
     <p>Days are marked based on sleep target, stress level, and mood level.</p>
 </section>
+<?php if ($message): ?><div class="alert good"><?php echo e($message); ?></div><?php endif; ?>
+<?php foreach ($errors as $error): ?><div class="alert danger"><?php echo e($error); ?></div><?php endforeach; ?>
 
 <section class="card">
     <h2>Recent Calendar Status</h2>
@@ -55,6 +66,7 @@ require_once '../includes/header.php';
                     <th>Energy</th>
                     <th>Factors</th>
                     <th>Notes</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -68,8 +80,21 @@ require_once '../includes/header.php';
                         <td><?php echo e($record['energy_level']); ?>/5</td>
                         <td><?php echo e(implode(', ', $record['factors'])); ?></td>
                         <td><?php echo e($record['notes']); ?></td>
+                        <td>
+                            <div class="action-row">
+                                <a class="button small" href="checkin.php?edit=<?php echo e($record['record_id']); ?>">Edit</a>
+                                <form method="post" class="inline-form" onsubmit="return confirm('Delete this record?');">
+                                    <input type="hidden" name="action" value="delete">
+                                    <input type="hidden" name="record_id" value="<?php echo e($record['record_id']); ?>">
+                                    <button type="submit" class="button danger">Delete</button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
+                <?php if (!$records): ?>
+                    <tr><td colspan="9" class="muted">No records yet.</td></tr>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>

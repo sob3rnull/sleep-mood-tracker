@@ -6,11 +6,10 @@ require_user();
 $user_id = current_user_id();
 $profile = get_user_profile($conn, $user_id);
 $records = get_recent_records($conn, $user_id, 7);
-foreach ($records as &$record) {
-    $record['factors'] = get_record_factors($conn, $record['record_id']);
-}
-unset($record);
+$records = attach_record_factors($conn, $records);
 $summary = analyze_records($records, $profile);
+$target = (float)$profile['target_sleep_hours'];
+$chronological_records = array_reverse($records);
 
 $page_title = 'Dashboard';
 require_once '../includes/header.php';
@@ -27,7 +26,7 @@ require_once '../includes/header.php';
 <section class="stats-grid">
     <article class="stat"><span>Average sleep</span><strong><?php echo e($summary['avg_sleep']); ?>h</strong></article>
     <article class="stat"><span>Average mood</span><strong><?php echo e($summary['avg_mood']); ?>/5</strong></article>
-    <article class="stat"><span>High stress days</span><strong><?php echo e($summary['high_stress_days']); ?></strong></article>
+    <article class="stat"><span>7-day sleep goal</span><strong><?php echo e($summary['sleep_goal_success_rate']); ?>%</strong></article>
     <article class="stat"><span>Common factor</span><strong><?php echo e($summary['common_factor']); ?></strong></article>
 </section>
 
@@ -43,9 +42,17 @@ require_once '../includes/header.php';
     </article>
 
     <article class="card">
+        <h2>7-Day Sleep Goal</h2>
+        <p class="muted">Target: <?php echo e($target); ?> hours. <?php echo e($summary['sleep_goal_met_days']); ?> of <?php echo e($summary['total_records']); ?> recorded days met the target.</p>
+        <div class="progress-track"><div class="progress-bar" style="width: <?php echo e($summary['sleep_goal_success_rate']); ?>%"></div></div>
+    </article>
+</section>
+
+<section class="grid two">
+    <article class="card">
         <h2>Sleep Trend</h2>
         <div class="bar-list">
-            <?php foreach (array_reverse($records) as $record): ?>
+            <?php foreach ($chronological_records as $record): ?>
                 <?php $width = min(100, ((float)$record['sleep_hours'] / 10) * 100); ?>
                 <div class="bar-row">
                     <span><?php echo e(date('M d', strtotime($record['record_date']))); ?></span>
@@ -54,6 +61,26 @@ require_once '../includes/header.php';
                 </div>
             <?php endforeach; ?>
             <?php if (!$records): ?><p class="muted">No sleep records yet.</p><?php endif; ?>
+        </div>
+    </article>
+
+    <article class="card">
+        <h2>Mood, Stress & Energy Trends</h2>
+        <div class="legend">
+            <span><i class="mood-key"></i>Mood</span>
+            <span><i class="stress-key"></i>Stress</span>
+            <span><i class="energy-key"></i>Energy</span>
+        </div>
+        <div class="metric-bars">
+            <?php foreach ($chronological_records as $record): ?>
+                <div class="metric-day">
+                    <span><?php echo e(date('M d', strtotime($record['record_date']))); ?></span>
+                    <div class="metric-track"><div class="metric mood" style="width: <?php echo e(((int)$record['mood_level'] / 5) * 100); ?>%"></div></div>
+                    <div class="metric-track"><div class="metric stress" style="width: <?php echo e(((int)$record['stress_level'] / 5) * 100); ?>%"></div></div>
+                    <div class="metric-track"><div class="metric energy" style="width: <?php echo e(((int)$record['energy_level'] / 5) * 100); ?>%"></div></div>
+                </div>
+            <?php endforeach; ?>
+            <?php if (!$records): ?><p class="muted">No mood, stress, or energy records yet.</p><?php endif; ?>
         </div>
     </article>
 </section>

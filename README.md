@@ -1,46 +1,54 @@
-# Sleep & Mood Tracker System
+# Sleep and mood tracker
 
-This is a PHP and MySQL project for **Business Information System Analysis and Design**. It is similar in structure to the Eggie period tracker project, but the domain is sleep, mood, stress, energy, and lifestyle wellbeing.
+A PHP/MySQL academic wellness-record system with user check-ins, history, summary reports and administrator content management.
 
-## Main Modules
+**Status:** Completed academic project. Source reviewed on 29 November 2026 at `4ed20518e0f6`. This status does not imply production readiness.
 
-- User registration and login
-- Wellness profile and goal setup
-- Daily sleep and mood check-in
-- Sleep-hour calculation from bedtime and wake-up time
-- Pattern analysis and personalized feedback
-- Dashboard, history/calendar view, and report
-- Admin login
-- Admin wellness content management
-- Admin lifestyle factor/category management
-- Admin system statistics
+[Architecture](docs/architecture.md) · [Development log](docs/development-log.md) · [Design decisions](docs/design-decisions.md) · [Security](docs/security.md) · [Earlier project reference](docs/project-reference.md)
 
-## Setup
+## What is implemented
 
-1. Copy `sleep-mood-tracker-php` into your XAMPP `htdocs` folder.
-2. Open phpMyAdmin.
-3. Import `database/db.sql`.
-4. (Optional, for demo) Import `database/seed_demo.sql` to create a demo user with 21 days of ready-made records.
-5. Start Apache and MySQL.
-6. Open:
-   `http://localhost/sleep-mood-tracker-php/`
+| Location | Responsibility |
+|---|---|
+| [index.php](index.php) | Entry page |
+| [page](page) | User screens |
+| [admin](admin) | Administrative screens |
+| [includes/functions.php](includes/functions.php) | Validation, queries and derived values |
+| [database/db.sql](database/db.sql) | Schema and initial setup |
+| [database/db_connect.php](database/db_connect.php) | Connection configuration |
 
-## Default Admin
+**Stack:** PHP, MySQL, HTML, CSS, sessions.
 
-- Email: `admin@sleepmood.local`
-- Password: `password`
+## Setup and run
 
-## Demo User (optional)
+Commands below start in the repository root unless an explicit directory change is shown.
 
-Run `database/seed_demo.sql` after `db.sql` to get a pre-filled account so the dashboard, history, and report pages aren't empty during a demo:
+An Apache/PHP/MySQL stack such as an existing XAMPP installation is sufficient for a local demonstration. The repository name need not match the old README's sleep-mood-tracker-php folder; use the actual served directory. Seed only a disposable database.
 
-- Email: `demo@sleepmood.local`
-- Password: `demo123`
+```powershell
+# Import database/db.sql into a local MySQL instance.
+# Configure database/db_connect.php with local-only settings.
+php -S 127.0.0.1:8000 -t .
+# Open http://127.0.0.1:8000 with MySQL running and mysqli available.
+```
 
-## Database Name
+## Verification
 
-`sleep_mood_tracker`
+No automated test suite is tracked. Manual checks should cover registration, owner-scoped edits, invalid dates, overnight sleep intervals and admin-only pages.
 
-## System Flow
+Runtime tests were not rerun for this repository during the documentation audit. Commands and source paths were checked against the snapshot; environment-dependent behavior remains unverified.
 
-User registers or logs in, sets wellness goals, records daily sleep and mood data, and the system analyzes the records. The system outputs dashboard statistics, feedback, calendar status, history, and reports. The admin manages wellness content and categories used by the user side.
+## Known limitations
+
+- Completed academic classification reflects the implemented coursework modules, not production readiness.
+- No CSRF token check appears in the inspected check-in POST handler.
+- User login does not regenerate the session ID in the inspected handler.
+- Wellness feedback is application logic, not validated medical advice.
+
+## Proposed next step
+
+Add CSRF/session protections and a small test set for ownership and overnight-duration calculations.
+
+## License
+
+No project license file is present at the repository root in this snapshot. No new license has been selected; retain all existing third-party notices.
